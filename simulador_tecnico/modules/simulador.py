@@ -62,9 +62,9 @@ class Jogador:
 
     def _medir_qualidade(self, alpha: float) -> float:
         """Retorna um número pseudo-aleatório a partir da distribuição beta"""
-        beta = (self.TAMANHO_ATRIBUTOS - alpha) + self.cansaco * self.FATOR_CANSACO
-        alpha_n = max(alpha / self.TAMANHO_ATRIBUTOS * self.SOMA_ALPHA_BETA, 1.2)
-        beta_n = max(beta / self.TAMANHO_ATRIBUTOS * self.SOMA_ALPHA_BETA, 1.2)
+        beta = (self.TAMANHO_ATRIBUTOS - alpha) + self.cansaco * self._FATOR_CANSACO
+        alpha_n = max(alpha / self.TAMANHO_ATRIBUTOS * self._SOMA_ALPHA_BETA, 1.2)
+        beta_n = max(beta / self.TAMANHO_ATRIBUTOS * self._SOMA_ALPHA_BETA, 1.2)
         return random.betavariate(alpha_n, beta_n) * self.TAMANHO_ATRIBUTOS
 
     def sacar(self) -> float:
@@ -395,11 +395,11 @@ class Partida:
         self.placar = placar
         self.interface = interface
         self.times = self.placar.times
-        self.time_sacador = self.times[self.jogar_moeda()]
+        self.time_sacador = self.times[self._jogar_moeda()]
         self.primeiro_sacador = self.time_sacador
         self.time_atacante = None
         self.time_defensor = None
-        self.organizar_time_atacante()
+        self._organizar_time_atacante()
         self._comandos = {
             "1": [0, "tempo"], "2": [0, "substituicao"], "3": [0, "informacoes"],
             "4": [1, "tempo"], "5": [1, "substituicao"], "6": [1, "informacoes"],
@@ -408,16 +408,16 @@ class Partida:
     def _tempo(self) -> None:
         """Descansa os jogadores quando um técnico pede um tempo"""
         for jogador in self.times[0].em_quadra + self.times[1].em_quadra:
-            jogador.descansar(self.DESCANSO_TEMPO)
+            jogador.descansar(self._DESCANSO_TEMPO)
         self.times[0].tecnico.quer_tempo = False
         self.times[1].tecnico.quer_tempo = False
 
     def _conferir_teclas(self) -> None:
         """Executa os comandos que precisam de teclas"""
         for tecla in self.interface.ler_teclas():
-            if tecla not in self.comandos:
+            if tecla not in self._comandos:
                 continue
-            indice, acao = self.comandos[tecla][0], self.comandos[tecla][1]
+            indice, acao = self._comandos[tecla][0], self._comandos[tecla][1]
             match acao:
                 case "tempo":
                     self.times[indice].tecnico.pedir_tempo()
@@ -429,11 +429,11 @@ class Partida:
 
     def _atender_pedidos(self) -> None:
         """Verifica se os tecnicos pedem alguma ação"""
-        indice = self.jogar_moeda() # para escolher aleatóriamente qual técnico vai pedir tempo primeiro
+        indice = self._jogar_moeda() # para escolher aleatóriamente qual técnico vai pedir tempo primeiro
         for i in (indice, 1 - indice):
             if self.times[i].tecnico.quer_tempo:
                 self.interface.mostrar_tempo(self.times[i])
-                self.tempo()
+                self._tempo()
                 self.times[i].tecnico.tempos_restantes -= 1
         for time in self.times:
             if time.tecnico.quer_substituir:
@@ -448,13 +448,13 @@ class Partida:
         """Cansa os jogadores em quadra e descansa o sétimo e reservas"""
         for time in self.times:
             for jogador in time.em_quadra:
-                jogador.cansar(self.CONSTANTE_CANSACO)
+                jogador.cansar(self._CONSTANTE_CANSACO)
             for jogador in time.reservas + [time.setimo]:
-                jogador.descansar(self.CONSTANTE_DESCANSO)
+                jogador.descansar(self._CONSTANTE_DESCANSO)
 
     def _errou_jogada(self, acao: str, jogador: Jogador, qualidade: float) -> bool:
         """Narra a jogada e retorna True se o jogador errou"""
-        errou = qualidade < self.LIMIAR_ERRO
+        errou = qualidade < self._LIMIAR_ERRO
         self.interface.narrar(acao, jogador, qualidade, errou)
         return errou
 
@@ -474,7 +474,7 @@ class Partida:
         """Faz tudo que tem que acontecer após um ponto"""
         self.placar.aumentar_pontos(time_pontuou)
         self.interface.mostrar_ponto(time_pontuou)
-        self.atualizar_cansaco()
+        self._atualizar_cansaco()
 
         if time_pontuou != self.time_sacador:
             time_pontuou.rodar()
@@ -494,6 +494,7 @@ class Partida:
             )
             self.time_sacador = self.primeiro_sacador
             self.placar.zerar_pontos()
+            self._tempo()
 
     def _disputar_rally(self, qualidade_saque: float) -> None:
         """Loop que faz um rally acontecer, é sempore o time defensor que pontua"""
@@ -509,38 +510,38 @@ class Partida:
                 passador = self.time_atacante.escolher_defensor(bloqueadores)
                 qualidade_passe = passador.defender(qualidade_ataque, qualidade_bloqueio)
                 acao = "defender"
-            if self.errou_jogada(acao, passador, qualidade_passe):
+            if self._errou_jogada(acao, passador, qualidade_passe):
                 return
             levantador = self.time_atacante.escolher_levantador(passador)
             qualidade_levantamento = levantador.levantar(qualidade_passe)
-            if self.errou_jogada("levantar", levantador, qualidade_levantamento):
+            if self._errou_jogada("levantar", levantador, qualidade_levantamento):
                 return
             atacante, area_ataque = self.time_atacante.escolher_atacante(levantador)
             qualidade_ataque = atacante.atacar(qualidade_levantamento)
-            atacante.cansar(self.CANSACO_PULO)
-            if self.errou_jogada("atacar", atacante, qualidade_ataque):
+            atacante.cansar(self._CANSACO_PULO)
+            if self._errou_jogada("atacar", atacante, qualidade_ataque):
                 return
-            self.atualizar_cansaco()
+            self._atualizar_cansaco()
             bloqueadores = self.time_defensor.escolher_bloqueadores(area_ataque)
             qualidade_bloqueio = 0
             for bloqueador in bloqueadores:
                 qualidade_bloqueio += bloqueador.bloquear(qualidade_ataque)
-                bloqueador.cansar(self.CANSACO_PULO)
+                bloqueador.cansar(self._CANSACO_PULO)
             qualidade_bloqueio /= len(bloqueadores)
             self.interface.narrar_bloqueio(bloqueadores, qualidade_bloqueio)
             self.time_atacante, self.time_defensor = self.time_defensor, self.time_atacante
 
     def _disputar_ponto(self) -> None:
-        """Realiza o saque e chama disputar_rally()"""
-        self.organizar_time_atacante()
+        """Realiza o saque e chama _disputar_rally()"""
+        self._organizar_time_atacante()
         sacador = self.time_sacador.escolher_sacador()
         qualidade_saque = sacador.sacar()
-        sacador.cansar(self.CANSACO_PULO)
-        if self.errou_jogada("sacar", sacador, qualidade_saque):
-            self.aconteceu_ponto(self.time_atacante)
+        sacador.cansar(self._CANSACO_PULO)
+        if self._errou_jogada("sacar", sacador, qualidade_saque):
+            self._aconteceu_ponto(self.time_atacante)
             return
-        self.disputar_rally(qualidade_saque)
-        self.aconteceu_ponto(self.time_defensor)
+        self._disputar_rally(qualidade_saque)
+        self._aconteceu_ponto(self.time_defensor)
 
     def disputar_partida(self) -> None:
         """Contém o loop que faz a partida acontecer"""
@@ -550,9 +551,9 @@ class Partida:
                 self.interface.mostrar_comandos(time.tecnico, self.placar)
                 time.entra_central()
                 time.entra_libero()
-            self.disputar_ponto()
+            self._disputar_ponto()
             if not self.placar.partida_em_andamento():
                 break
-            self.conferir_teclas()
-            self.atender_pedidos()
+            self._conferir_teclas()
+            self._atender_pedidos()
         self.interface.mostrar_fim_partida(self.placar)

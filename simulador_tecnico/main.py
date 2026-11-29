@@ -35,11 +35,14 @@ def perguntar_sim_nao(pergunta: str) -> bool:
 def ler_string(texto: str, maximo_char: int) -> str:
     """Retorna uma string escrita pelo usuário"""
     while True:
-        str = input(texto)
-        if len(str) > maximo_char:
+        string = input(texto)
+        if len(string) > maximo_char:
             print(f"Deve ter no máximo {maximo_char} carácteres")
             continue
-        return str
+        elif string.strip() == "":
+            print("Inválido, tente novamente.")
+            continue
+        return string
 
 def ler_numero(
         texto: str, minimo: float, maximo: float, inteiro: bool
@@ -149,7 +152,7 @@ def reg_jogador(jogadores: list[Jogador], titular: bool) -> Jogador:
             quantidade = sum(1 for jogador in jogadores if jogador.posicao == posicao)
             if quantidade + 1 > funcoes_titulares[posicao]:
                 print(
-                    "Você já tem o número máximo de jogadores para a posição"
+                    "Você já tem o número máximo de jogadores para a posição "
                     f"{posicao.name.lower()}."
                 )
                 continue
@@ -201,7 +204,9 @@ def reg_reservas(titulares: list[Jogador]) -> list[Jogador]:
     print(" RESERVAS ".center(Interface.LARGURA_INTERFACE, "-"))
     quantidade_reservas = ler_numero(
         "Escreva quantos reservas seu time terá (0, caso nenhum e no máximo "
-        f"{Time.MAXIMO_JOGADORES})"
+        f"{Time.MAXIMO_JOGADORES - Time.MINIMO_JOGADORES})",
+        0, Time.MAXIMO_JOGADORES - Time.MINIMO_JOGADORES,
+        True
     )
     reservas = []
     while len(reservas) < quantidade_reservas:
@@ -221,7 +226,8 @@ def organizar_jogadores(
             and jogador not in organizados 
         ))
     posicao_inicial = ler_numero("Posição inicial do levantador: ", 1, 6, True) - 1
-    organizados = organizados[-posicao_inicial:] + organizados[:-posicao_inicial]
+    if posicao_inicial > 0:
+        organizados = organizados[-posicao_inicial:] + organizados[:-posicao_inicial]
     setimo = next(
         jogador for jogador in titulares if jogador.posicao == Posicao.LIBERO
     )
@@ -241,8 +247,8 @@ def montar_time() -> Time:
     )
     titulares = reg_titulares()
     reservas = reg_reservas(titulares)
-    jogadores = organizar_jogadores(titulares + reservas)
-    return Time(nome_time, jogadores, nome_tecnico)
+    jogadores = organizar_jogadores(titulares, reservas)
+    return Time(nome_time, jogadores, Tecnico(nome_tecnico))
 
 def criar_times_genéricos() -> tuple[Time]:
     time_1 = Time(

@@ -52,7 +52,7 @@ class Interface:
 
     def _nivel_qualidade(self, qualidade: float) -> int:
         nivel_qualidade = 1
-        for limite in self.limites:
+        for limite in self._limites:
             if qualidade >= limite:
                 nivel_qualidade += 1
         return nivel_qualidade
@@ -64,11 +64,11 @@ class Interface:
         if errou:
             nivel_qld = 0
         else:
-            nivel_qld = self.nivel_qualidade(qualidade)
+            nivel_qld = self._nivel_qualidade(qualidade)
         print(
-            f"{jogador.nome} n°: {jogador.camisa}: {self.frases[acao][nivel_qld]}"
+            f"{jogador.nome} n°: {jogador.camisa}: {self._frases[acao][nivel_qld]}"
         )
-        sleep(self.PAUSA)
+        sleep(self._PAUSA)
 
     def narrar_bloqueio(
             self, bloqueadores: list[Jogador], qualidade: float
@@ -82,14 +82,14 @@ class Interface:
             case 3:
                 tipo = "triplo"
         nomes = ", ".join(jogador.nome for jogador in bloqueadores)
-        frase = self.bloqueios[self.nivel_qualidade(qualidade) - 1]
+        frase = self._bloqueios[self._nivel_qualidade(qualidade) - 1]
         print(f"Bloqueio {tipo} ({nomes}): {frase}")
-        sleep(self.PAUSA)
+        sleep(self._PAUSA)
 
     def mostrar_placar(self, placar: Placar, time_sacador: Time) -> None:
         """Mostra o placar e quem saca"""
         print(f" SET {sum(placar.sets.values()) + 1} ".center(self.LARGURA_INTERFACE, "="))
-        print(self.formato_placar.format(
+        print(self._formato_placar.format(
             "", "Time", "Pontos", "Sets")
         .center(self.LARGURA_INTERFACE))
         for time in placar.times:
@@ -97,7 +97,7 @@ class Interface:
                 x = "->"
             else:
                 x = ""
-            print(self.formato_placar.format(
+            print(self._formato_placar.format(
                 x, time.nome, placar.pontos[time], placar.sets[time]
             ).center(self.LARGURA_INTERFACE))
         print("=" * self.LARGURA_INTERFACE)
@@ -105,7 +105,7 @@ class Interface:
     def mostrar_ponto(self, time: Time) -> None:
         """Mostra quem fez o ponto"""
         print(f"\n>>> PONTO do {time.nome}!")
-        sleep(self.PAUSA_PONTO)
+        sleep(self._PAUSA_PONTO)
 
     def mostrar_fim_set(self, placar: Placar, vencedor: Time) -> None:
         """Mostra o resultado do set"""
@@ -116,7 +116,7 @@ class Interface:
             f"{placar.pontos[vencedor]} a {placar.pontos[perdedor]}!"
             )
         print("=" * self.LARGURA_INTERFACE)
-        sleep(self.PAUSA_PONTO)
+        sleep(self._PAUSA_PONTO)
 
     def mostrar_fim_partida(self, placar: Placar) -> None:
         """Mostra o vencedor da partida e o placar de sets"""
@@ -132,7 +132,7 @@ class Interface:
             posicao = "Líbero"
         else:
             posicao = jogador.posicao.name.capitalize()
-        linha = self.formato_time.format(
+        linha = self._formato_time.format(
             jogador.camisa, jogador.nome, posicao,
             f"{jogador.cansaco}", f"{jogador.ataque}",
             f"{jogador.passe}", f"{jogador.levantamento}",
@@ -143,23 +143,23 @@ class Interface:
     def mostrar_time(self, time: Time) -> None:
         """Mostra os jogadores de um time"""
         print(f" {time.nome} ".center(self.LARGURA_INTERFACE, "="))
-        print(self.formato_time.format(
+        print(self._formato_time.format(
             "N°", "Jogador", "Função", "Cansaço", "ATQ", "PAS", "LEV", "SAQ", "BLO"
         ).center(self.LARGURA_INTERFACE))
         print(" Em Quadra ".center(self.LARGURA_INTERFACE, "-"))
         for jogador in time.em_quadra:
-            print(self.linha_tabela(jogador))
+            print(self._linha_tabela(jogador))
         print(" Sétimo ".center(self.LARGURA_INTERFACE, "-"))
-        print(self.linha_tabela(time.setimo))
+        print(self._linha_tabela(time.setimo))
         print(" Reservas ".center(self.LARGURA_INTERFACE, "-"))
         for jogador in time.reservas:
-            print(self.linha_tabela(jogador))
+            print(self._linha_tabela(jogador))
         print("=" * self.LARGURA_INTERFACE)
 
     def mostrar_tempo(self, time: Time) -> None:
         """Avisa que um time pediu tempo"""
         print(f"\n>>> TEMPO pedido por {time.nome}! Os jogadores descansam.")
-        sleep(self.PAUSA_PONTO)
+        sleep(self._PAUSA_PONTO)
 
     def mostrar_substituicao(
             self, time: Time, entrando: Jogador, saindo: Jogador
@@ -170,7 +170,7 @@ class Interface:
             f"sai {saindo.nome} n°{saindo.camisa}, "
             f"entra {entrando.nome} n°{entrando.camisa}"
         )
-        sleep(self.PAUSA_PONTO)
+        sleep(self._PAUSA_PONTO)
 
     def _perguntar_numero(self, pergunta: str, jogadores: list[Jogador]) -> Jogador | None:
         """Pergunta o número do jogador que entra/sai; None se o usuário desistir"""
@@ -197,13 +197,13 @@ class Interface:
                 print("Você não tem reservas")
                 return (None, None)
             self.mostrar_time(time)
-            saindo = self.perguntar_numero(
+            saindo = self._perguntar_numero(
                 "Escreva o n° da camisa de quem sai (<0 para sair): ", 
                 time.em_quadra + [time.setimo]
             )
             if saindo is None:
                 return (None, None)
-            entrando = self.perguntar_numero(
+            entrando = self._perguntar_numero(
                 "Escreva o n° da camisa de quem entra (<0 para sair): "
                 , time.reservas
             )
@@ -220,7 +220,7 @@ class Interface:
             tempo, substituicao, informacoes = "1", "2", "3"
         else:
             tempo, substituicao, informacoes = "4", "5", "6"
-        print(self.formato_comandos.format(
+        print(self._formato_comandos.format(
             f"{tecnico.nome}:",
             f"[{tempo}] pedir tempo ({tecnico.tempos_restantes})",
             f"[{substituicao}] substituir ({tecnico.substituicoes_restantes})",

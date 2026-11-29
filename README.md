@@ -1,7 +1,169 @@
-# Trabalho_avaliativo
+# Simulador de Técnico de Voleibol
+Trabalho avaliativo apresentado para o curso de Programação Orientada a 
+Objetos da Universidade Federal de Pelotas.
+## Introdução
+O projeto é um simulador de partidas de vôlei para terminal, programado em
+Python. Os players atuam como técinos, um para cada time. As jogadas dos
+jogadores tem resultado aleatório, mas influenciado pelos atributos do jogador.
+Você monta times (ou usa os de exemplo), faz substituições e pede tempo, suas
+decisões influenciam no jogo, mas não o resolvem sozinhas.
+## Simplificações em relação ao vôlei real
+Algumas simplificações foram realizadas:
+- Os times só funcionam na formação tática 5×1 de vôlei, que é quase
+  hegemônica nos jogos profissionais, então não é possível criar times que
+  funcionem em 4×2 ou 6×0.
+- Não há faltas de rede, de rodízio, toque na bola, nem por mais de três toques
+  por time.
+- Cada time só pontua quando o outro comete um erro.
+## Preenchimento dos times
+Ao criar um time, cada técnico irá preencher uma série de informações:
+1. Nomes de seus times.
+2. Seus próprios nomes.
+3. Carácterística dos jogadores, que são:
+   - Nome.
+   - Número da camisa.
+   - Função na 5×1 (levantador, oposto, ponteiro, central ou líbero).
+   - Atributo de ataque, de 0 a 100.
+   - Atributo de passe, de 0 a 100.
+   - Atributo de levantamento, de 0 a 100.
+   - Atributo de saque, de 0 a 100.
+   - Atributo de bloqueio, de 0 a 100.
 
-## SIMULADOR DE TECNICO DE VOLEIBOL (Jogo simulando uma partida de volei, onde voce e o tecnico)
+Algumas regras devem ser seguidas durante o preenchimento:
+1. Os titulares seguem o padrão 5x1: 1 levantador, 1 oposto, 2 ponteiros, 2
+   centrais e 1 líbero. O simulador recusa uma posição que já está completa
+   entre os titulares, e depois organiza os jogadores na ordem correta da
+   quadra sozinho. Os reservas podem ser de qualquer posição, mas só entram no
+   lugar de alguém da mesma posição.
+2. A soma de todos atributos de um jogador são pode ultrapassar 300.
+3. Um time tem de 7 a 12 jogadores, sem números de camisa repetidos.
 
+Após a criação dos times a partida começa.
+### Funções dos jogadores
+| Posição        | Papel no jogo                                              |
+| -------------- | ---------------------------------------------------------- |
+| Levantador     | levanta a bola para os atacantes                           |
+| Oposto         | atacante (ataca pela saída de rede)                        |
+| Ponteiro       | passa, defende e ataca (pela entrada na rede ou do fundo)  |
+| Central        | bloqueia e ataca pelo meio                                 |
+| Líbero         | especialista em passe e defesa, não ataca                  |
+
+O sétimo jogador é o líbero, que entra no lugar do central sempre que ele vai
+para a linha de fundo e sai quando o central voltaria para a rede. Quando o
+líbero está em quadra, o sétimo passa a ser o central que ele substituiu.
+## Na partida
+### Regras
+- A partida é melhor de 5 sets: vence quem ganhar 3 sets.
+- Cada set vai até 25 pontos, com diferença mínima de 2.
+- Se a partida chegar a 2 sets para cada lado, o set decisivo (tie-break) vai
+  até 15 pontos.
+- Quando o time que recebeu o saque ganha o ponto, ele conquista o saque e
+  rotaciona. Quando o time que sacou ganha, ele continua sacando.
+- No início de cada set, o primeiro saque alterna entre os times.
+### Técnicos
+Os dois técnicos jogam no mesmo teclado, cada um com o seu grupo de teclas:
+| Ação                   | Time 1 | Time 2 |
+| ---------------------- | :----: | :----: |
+| Pedir tempo            |   `1`  |   `4`  |
+| Pedir substituição     |   `2`  |   `5`  |
+| Ver informações do time|   `3`  |   `6`  |
+- Quando apertar: a qualquer momento durante a partida. Os pedidos são
+  atendidos antes do próximo saque.
+- Windows: a tecla é lida na hora. Linux/macOS: é preciso apertar `Enter`
+  depois da tecla (por exemplo, `1` e `Enter`).
+- Tempo: descansa os jogadores em quadra. Se os dois técnicos pedirem tempo
+  no mesmo ponto, só um é atendido.
+- Substituição: o jogo mostra a tabela do time e pergunta o número da camisa
+  de quem sai e de quem entra. Os dois precisam ter a mesma função. Digite um
+  número negativo ou aperte `Enter` sem digitar nada para cancelar.
+- Informações: mostra a tabela do time (jogadores em quadra, sétimo e reservas,
+  com o cansaço de cada um).
+### Fluxo de jogadas
+As jogadas seguem um fluxo específico:
+1. Saque.
+2. Recepção.
+3. Levantamento.
+4. Ataque.
+5. Defesa.
+6. Repete a partir do levantamento.
+
+O fluxo é fixo.
+### Cansaço
+O cansaço é como um outro atributo dos jogadores, então está limitado no
+intervalo [0, 1]. O cansaço atua nos jogadores da seguinte forma:
+- Jogadores em quadra cansam um pouco a cada lance.
+- Sacar, atacar e bloquear (os "pulos") cansam mais.
+- O sétimo e os reservas descansam enquanto estão fora.
+- Um tempo reduz bastante o cansaço de todos os jogadores em quadra.
+- Substituir um jogador exausto por um reserva descansado é a principal
+  ferramenta do técnico.
+## Funcionamento do simulador
+### Qualidade de uma jogada
+Toda jogada (saque, recepção, levantamento, ataque, bloqueio e defesa) gera uma
+qualidade entre 0 e 100, sorteada de uma distribuição beta. Um erro acontece
+quando a qualidade fica abaixo de 30.
+### Distribuição Beta
+A média da distribuição de probabilidade beta é:
+$$
+\mu=\frac{\alpha}{\alpha+\beta}
+$$
+E o desvio padrão pode ser escrito como:
+$$
+\sigma=\sqrt{\frac{\mu(1-\mu)}{\alpha+\beta+1}}
+$$
+Perceba que quanto maior a soma $\alpha+\beta$ menor é o desvio padrão,
+utilizando um valor fixo para essa soma podemos manter $\sigma$ em um valor
+seguro. O valor escolhido foi $\alpha+\beta=20$. Para manter esse valor
+definimos que $\alpha$ não pode exceder $20$ e $\beta=20-\alpha$.
+
+Dessa forma:
+$$
+\mu=\frac{\alpha}{20}
+$$ 
+E $\alpha$ passa a atuar de maneira diretamente proporcional na média, sem
+alterar o desvio padrão. Isso é importante pois conseguimos dividir a atuação
+de $\alpha$ e $\beta$, passando a ser:
+$$
+\alpha:\text{habilidade do jogador (define a média)}
+$$
+$$
+\beta:\text{modificador de cansaço (diminui a média)}
+$$
+Para fazer isso basta somar um fator de cansaço em $\beta$:
+$$
+\beta=(20-\alpha)+\frac{2}{3}\cdot\text{cansaço}
+$$
+Isso faz com que $\alpha+\beta>20$ diminuindo o desvio padrão, mas essa
+diferença é pouco relevante.
+
+A distribuição beta fica indefinida nas extremidades quando $\alpha<1$ ou
+$\beta<1$, então por segurança definimos 1,2 como valor mínimo para essas
+variáveis.
+### Habilidade de cada jogador
+A habilidade do jogador ao executar uma ação é uma combinação do atributo do
+jogador com a qualidade da jogada anterior:
+| Jogada       | Habilidade                                                     |
+| ------------ | -------------------------------------------------------------- |
+| Saque        | $\text{saque}$                                                 |
+| Recepção     | $(3\cdot\text{passe}+2\cdot(100-\text{saque adversário}))\ /\ 5$|
+| Levantamento | $(3\cdot\text{levantamento}+2\cdot\text{passe aliado})\ /\ 5$  |
+| Ataque       | $(3\cdot\text{ataque}+2\cdot\text{levantamento aliado})\ /\ 5$ |
+| Bloqueio     | $(2\cdot\text{bloqueio}+5\cdot(100-\text{ataque adversário}))\ /\ 7$|
+| Defesa       | $(3\cdot\text{passe}+\text{bloqueio aliado}+4\cdot(100-\text{ataque adversário}))\ /\ 8$|
+
+### Quem executa cada jogada
+O jogador de cada ação é sorteado com pesos que dependem da posição (um peso
+maior significa mais chance de ser escolhido). Quem acabou de passar não
+levanta, assim como quem levantou não ataca.
+| Ação         | Levantador | Oposto | Ponteiro | Central | Líbero |
+| ------------ | :--------: | :----: | :------: | :-----: | :----: |
+| Recepção     |    0,5     |  1,5   |    45    |    3    |   50   |
+| Levantamento |     70     |   1    |     6    |    8    |   15   |
+| Ataque       |      5     |   40   |    35    |   20    |    0   |
+| Defesa       |     14     |   16   |    25    |    5    |   40   |
+ 
+Na defesa, quem bloqueou naquele lance não defende.
+## Diagrama de classes UML
 ```mermaid
  classDiagram
 direction TB
@@ -72,7 +234,7 @@ direction TB
         +list~Jogador~ reservas
         +Tecnico tecnico
         +list~Posicao~ posicionamento_base
-        +rodar():: void
+        +rodar(): void
         +entra_libero(): void
         +entra_central(): void
         +substituir(jogador_entrando: Jogador, jogador_saindo: Jogador): void
@@ -189,10 +351,24 @@ direction TB
     classDef vermelhoClaro fill:#fee2e2,stroke:#f87171,stroke-width:2px,color:#7f1d1d
     classDef laranjaClaro fill:#ffedd5,stroke:#fb923c,stroke-width:2px,color:#7c2d12
 ```
-
+## Como rodar
+1. Baixe a Python 3.10 ou superior.
+2. Baixe o projeto, clonando o repositório ou extraindo.
+3. A pasta `modules` precisa estar ao lado do `main.py`.
+```text
+simulador_tecnico/
+├── main.py
+└── modules/
+    ├── __init__.py
+    ├── interface.py
+    └── simulador.py
+```
+3. Execute `main.py` a partir de `simulador_tecnico`.
+```bash
+cd simulador_tecnico
+python main.py
+```
 ## Colaboradores
-
-
 - [Martin](https://github.com/MartinSjr01)
 - [Thomas](https://github.com/avilathomas)
 - [Isabelle](https://github.com/bellemichielin)
