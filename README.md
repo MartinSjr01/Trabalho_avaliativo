@@ -104,35 +104,45 @@ qualidade entre 0 e 100, sorteada de uma distribuição beta. Um erro acontece
 quando a qualidade fica abaixo de 30.
 ### Distribuição Beta
 A média da distribuição de probabilidade beta é:
+
 $$
 \mu=\frac{\alpha}{\alpha+\beta}
 $$
+
 E o desvio padrão pode ser escrito como:
+
 $$
 \sigma=\sqrt{\frac{\mu(1-\mu)}{\alpha+\beta+1}}
 $$
+
 Perceba que quanto maior a soma $\alpha+\beta$ menor é o desvio padrão,
 utilizando um valor fixo para essa soma podemos manter $\sigma$ em um valor
 seguro. O valor escolhido foi $\alpha+\beta=20$. Para manter esse valor
 definimos que $\alpha$ não pode exceder $20$ e $\beta=20-\alpha$.
 
 Dessa forma:
+
 $$
 \mu=\frac{\alpha}{20}
 $$ 
+
 E $\alpha$ passa a atuar de maneira diretamente proporcional na média, sem
 alterar o desvio padrão. Isso é importante pois conseguimos dividir a atuação
 de $\alpha$ e $\beta$, passando a ser:
+
 $$
 \alpha:\text{habilidade do jogador (define a média)}
 $$
 $$
 \beta:\text{modificador de cansaço (diminui a média)}
 $$
+
 Para fazer isso basta somar um fator de cansaço em $\beta$:
+
 $$
 \beta=(20-\alpha)+\frac{2}{3}\cdot\text{cansaço}
 $$
+
 Isso faz com que $\alpha+\beta>20$ diminuindo o desvio padrão, mas essa
 diferença é pouco relevante.
 
