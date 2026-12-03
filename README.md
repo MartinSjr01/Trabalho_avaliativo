@@ -3,7 +3,7 @@ Trabalho avaliativo apresentado para o curso de Programação Orientada a
 Objetos da Universidade Federal de Pelotas.
 ## Introdução
 O projeto é um simulador de partidas de vôlei para terminal, programado em
-Python. Os players atuam como técinos, um para cada time. As jogadas dos
+Python. Os players atuam como técinos, um para cada time. As ações dos
 jogadores tem resultado aleatório, mas influenciado pelos atributos do jogador.
 Você monta times (ou usa os de exemplo), faz substituições e pede tempo, suas
 decisões influenciam no jogo, mas não o resolvem sozinhas.
@@ -373,7 +373,7 @@ simulador_tecnico/
     ├── interface.py
     └── simulador.py
 ```
-3. Execute `main.py` a partir de `simulador_tecnico`.
+4. Execute `main.py` a partir de `simulador_tecnico`.
 ```bash
 cd simulador_tecnico
 python main.py
